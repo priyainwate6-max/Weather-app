@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Weather App</title>
+  <style>
+    body { font-family: Arial; text-align: center; margin-top: 60px;
+           background: linear-gradient(to bottom, pink, white); }
+    .box { background: white; display: inline-block; padding: 30px;
+           border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+    input { padding: 10px; width: 200px; }
+    button { padding: 10px 15px; cursor: pointer; }
+    #result { margin-top: 20px; font-size: 18px; }
+    #temp { font-size: 48px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Weather App</h1>
+    <input id="cityInput" placeholder="Type a city....">
+    <button onclick="getWeather()">Search</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      const result = document.getElementById("result");
+      if (city === "") return;
+
+      result.textContent = "Loading...";
+
+      try {
+        // Step 1: find the city's location
+        const geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name="
+                       + encodeURIComponent(city) + "&count=1";
+        const geoData = await (await fetch(geoUrl)).json();
+
+        if (!geoData.results) {
+          result.textContent = "City not found. Try again.";
+          return;
+        }
+
+        const place = geoData.results[0];
+
+        // Step 2: get the weather for that location
+        const weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude="
+                           + place.latitude + "&longitude=" + place.longitude
+                           + "&current_weather=true";
+        const weatherData = await (await fetch(weatherUrl)).json();
+        const w = weatherData.current_weather;
+
+        result.innerHTML = "<h2></h2><div id='temp'></div><p></p>";
+        result.querySelector("h2").textContent = place.name + ", " + place.country;
+        result.querySelector("#temp").textContent = w.temperature + "°C";
+        result.querySelector("p").textContent = "Wind: " + w.windspeed + " km/h";
+      } catch (error) {
+        result.textContent = "Something went wrong. Check your internet.";
+      }
+    }
+  </script>
+</body>
+</html>
